@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R.A.P.I · 투자 습관 연습</title>
+<meta name="description" content="가상 시장에서 매매를 연습하고, 14개 규칙과 AI 피드백으로 내 투자 습관을 점수로 확인하는 서비스">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#17181C; --muted:#5C5F68; --line:#E3E4E0; --bg:#F6F6F4; --card:#FFFFFF;
+    --up:#D92D20; --accent:#B45309; --chip:#EDEDE9;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans KR', system-ui, sans-serif; line-height:1.6; }
+  a { color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+
+  /* 상단 */
+  header { position:sticky; top:0; z-index:5; background:rgba(246,246,244,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; }
+  .logo { font-weight:900; font-size:20px; letter-spacing:2px; text-decoration:none; }
+  nav { display:flex; gap:20px; align-items:center; font-size:14px; }
+  nav a.link { text-decoration:none; color:var(--muted); }
+  nav a.link:hover { color:var(--ink); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 22px;
+         border-radius:14px; font:inherit; font-size:16px; font-weight:700; text-decoration:none; border:0; cursor:pointer; }
+  .btn-dark { background:var(--ink); color:#fff; }
+  .btn-dark:hover { background:#2C2E35; }
+  .btn-line { background:#fff; color:var(--ink); border:1px solid #C9CBD1; }
+  .btn-small { min-height:40px; padding:0 16px; font-size:14px; border-radius:12px; }
+  .btn[aria-disabled="true"] { background:#C9CBD1; color:#fff; cursor:not-allowed; }
+
+  /* 첫 화면 */
+  .hero { padding:72px 0 56px; display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+  .eyebrow { display:inline-block; font-size:13px; font-weight:700; color:var(--accent); background:#F9ECE0; padding:4px 10px; border-radius:999px; }
+  h1 { font-size:clamp(32px, 5vw, 52px); line-height:1.25; margin:16px 0; letter-spacing:-1px; font-weight:900; }
+  .lead { font-size:18px; color:var(--muted); margin:0 0 28px; max-width:34em; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .server-note { font-size:13px; color:var(--muted); margin-top:12px; }
+  .hero-phone { justify-self:center; }
+
+  .phone { width:280px; aspect-ratio:390/780; border-radius:34px; padding:10px; background:var(--ink);
+           box-shadow:0 30px 60px -20px rgba(23,24,28,.35); }
+  .phone img { width:100%; height:100%; object-fit:cover; object-position:top; border-radius:26px; display:block; background:#fff; }
+
+  section { padding:64px 0; }
+  section.alt { background:#fff; }
+  h2 { font-size:clamp(24px, 3.4vw, 32px); margin:0 0 8px; letter-spacing:-.5px; font-weight:900; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+
+  /* 흐름 */
+  .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; list-style:none; padding:0; margin:0; counter-reset:step; }
+  .steps li { background:var(--bg); border-radius:18px; padding:22px; counter-increment:step; }
+  .steps li::before { content:counter(step); display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--ink);
+                      color:#fff; font-weight:700; align-items:center; justify-content:center; font-size:14px; margin-bottom:12px; }
+  .steps h3 { margin:0 0 6px; font-size:18px; }
+  .steps p { margin:0; color:var(--muted); font-size:15px; }
+
+  /* 화면 */
+  .shots { display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; }
+  .shots figure { margin:0; }
+  .shots .phone { width:100%; border-radius:26px; padding:7px; }
+  .shots .phone img { border-radius:20px; }
+  .shots figcaption { margin-top:12px; font-size:14px; }
+  .shots figcaption b { display:block; font-size:15px; }
+  .shots figcaption span { color:var(--muted); }
+
+  /* 규칙 */
+  .areas { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  .area { background:var(--card); border-radius:18px; padding:22px; border:1px solid var(--line); }
+  section.alt .area { background:var(--bg); border:0; }
+  .area-head { display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
+  .area-head b { font-size:18px; }
+  .code { font-size:12px; font-weight:700; color:var(--muted); background:var(--chip); padding:2px 8px; border-radius:6px; }
+  .rules { list-style:none; padding:0; margin:0; }
+  .rules li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:15px; }
+  .rules li:first-child { border-top:0; }
+  .rules .id { color:var(--muted); font-size:13px; margin-right:8px; font-variant-numeric:tabular-nums; }
+  .rules .pen { color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .score-note { margin-top:20px; font-size:14px; color:var(--muted); }
+
+  /* AI */
+  .ai { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+  .points { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:14px; }
+  .points li { padding-left:18px; position:relative; }
+  .points li::before { content:""; position:absolute; left:0; top:.7em; width:6px; height:6px; border-radius:50%; background:var(--ink); }
+  .points b { display:block; }
+  .points span { color:var(--muted); font-size:15px; }
+  .sample { background:var(--ink); color:#fff; border-radius:18px; padding:22px; }
+  .sample .tag { font-size:12px; color:#C9CBD1; }
+  .sample p { margin:8px 0 0; font-size:16px; }
+  .sample .ev { color:#9EA1A9; font-size:13px; }
+  .sample hr { border:0; border-top:1px solid #2C2E35; margin:16px 0; }
+
+  /* 데이터 안내 */
+  .notice { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; display:grid; grid-template-columns:auto 1fr; gap:16px; }
+  .notice .ico { width:36px; height:36px; border-radius:10px; background:#F9ECE0; color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:900; }
+  .notice p { margin:0; color:var(--muted); font-size:15px; }
+  .notice b { color:var(--ink); }
+
+  .final { text-align:center; padding:72px 0; }
+  .final .cta { justify-content:center; }
+  footer { border-top:1px solid var(--line); padding:28px 0 40px; font-size:13px; color:var(--muted); }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns:1fr; padding:44px 0 40px; gap:36px; }
+    .steps { grid-template-columns:1fr; }
+    .shots { grid-template-columns:repeat(4, 220px); overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; margin:0 -20px; padding-left:20px; padding-right:20px; }
+    .shots figure { scroll-snap-align:start; }
+    .areas, .ai { grid-template-columns:1fr; }
+    nav a.link { display:none; }
+    section { padding:48px 0; }
+  }
+  @media (max-width: 400px) { .phone { width:240px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">R.A.P.I</a>
+    <nav>
+      <a class="link" href="#how">사용 방법</a>
+      <a class="link" href="#rules">평가 규칙</a>
+      <a class="link" href="#ai">AI 피드백</a>
+      <a class="btn btn-dark btn-small open-app" href="#">앱 열기</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow">초보 투자자를 위한 매매 습관 연습</span>
+      <h1>돈을 잃기 전에,<br>내 매매 습관부터<br>점수로 확인하세요</h1>
+      <p class="lead">R.A.P.I는 가상 시장에서 10일 동안 매매를 연습하고, 14개 규칙으로 습관을 평가해 AI가 근거와 함께 설명해 주는 모바일 웹 서비스예요.</p>
+      <div class="cta">
+        <a class="btn btn-dark open-app" href="#">앱 열고 체험하기 →</a>
+        <a class="btn btn-line" href="#how">어떻게 동작하나요?</a>
+      </div>
+      <p class="server-note" id="server-note">가입 없이 "체험으로 시작"을 눌러 바로 써 볼 수 있어요. 휴대폰 화면에 맞춰져 있어요.</p>
+    </div>
+    <div class="hero-phone">
+      <div class="phone"><img src="images/report.jpg" alt="최종 리포트 화면: 최종 점수 55점, 영역별 점수, 일차별 감점 막대 그래프"></div>
+    </div>
+  </div>
+
+  <section class="alt" id="how">
+    <div class="wrap">
+      <h2>이렇게 연습해요</h2>
+      <p class="sub">실제 장처럼 흐르는 시계 위에서 사고팔고, 장이 끝나면 그날의 습관을 돌아봐요.</p>
+      <ol class="steps">
+        <li><h3>10일 동안 가상 매매</h3><p>가상 자금 1,000만 원으로 시작해요. 시계는 10배속으로 흐르고, 멈추거나 장 마감까지 건너뛸 수 있어요. 살 때는 매수 이유·목표가·손절가를 계획으로 남겨요.</p></li>
+        <li><h3>14개 규칙으로 판정</h3><p>올인 매수, 계획 없는 매수, 연속 손실 후 재매수, 과매수 구간 진입 같은 습관을 규칙으로 판정해요. 감점은 장 마감 때 한꺼번에 공개돼요.</p></li>
+        <li><h3>AI가 근거와 함께 설명</h3><p>그날 판정 기록을 바탕으로 원인과 내일 해볼 행동 하나를 알려줘요. 10일이 끝나면 최종 리포트로 전체 흐름을 돌아봐요.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>실제 화면</h2>
+      <p class="sub">휴대폰에서 쓰도록 만든 화면이에요. 옆으로 넘겨 볼 수 있어요.</p>
+      <div class="shots">
+        <figure><div class="phone"><img src="images/market.jpg" alt="시장 화면: 6개 종목의 현재가와 등락률, 관심 종목 별표" loading="lazy"></div>
+          <figcaption><b>시장</b><span>장중 시세와 관심 종목</span></figcaption></figure>
+        <figure><div class="phone"><img src="images/order.jpg" alt="종목 상세 화면: 장중 가격 그래프와 매수·매도 주문 칸" loading="lazy"></div>
+          <figcaption><b>주문과 매매 계획</b><span>지정가·시장가, 이유·목표가·손절가</span></figcaption></figure>
+        <figure><div class="phone"><img src="images/close.jpg" alt="장 마감 결과 화면: 영역별 점수 변화와 오늘의 판정 목록" loading="lazy"></div>
+          <figcaption><b>장 마감 결과</b><span>오늘의 감점과 판정 근거</span></figcaption></figure>
+        <figure><div class="phone"><img src="images/report.jpg" alt="최종 리포트 화면" loading="lazy"></div>
+          <figcaption><b>최종 리포트</b><span>점수, 일차별 감점, 반복된 습관</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="rules">
+    <div class="wrap">
+      <h2>4개 영역, 14개 규칙</h2>
+      <p class="sub">영역마다 100점에서 시작해 위반한 만큼 깎여요. 같은 거래에서 같은 규칙은 한 번만 감점돼요.</p>
+      <div class="areas">
+        <div class="area">
+          <div class="area-head"><b>위험 관리</b><span class="code">RM</span></div>
+          <ul class="rules">
+            <li><span><span class="id">RM-01</span>단일 종목 집중 투자</span><span class="pen">-15</span></li>
+            <li><span><span class="id">RM-02</span>올인 매수</span><span class="pen">-30</span></li>
+            <li><span><span class="id">RM-03</span>손절 기준 미준수</span><span class="pen">-20</span></li>
+            <li><span><span class="id">RM-04</span>한 번에 목표 수량 매수</span><span class="pen">-10</span></li>
+          </ul>
+        </div>
+        <div class="area">
+          <div class="area-head"><b>계획 준수</b><span class="code">PA</span></div>
+          <ul class="rules">
+            <li><span><span class="id">PA-01</span>매매 계획 누락</span><span class="pen">-30</span></li>
+            <li><span><span class="id">PA-02</span>목표가 도달 전 조기 매도</span><span class="pen">-15</span></li>
+            <li><span><span class="id">PA-03</span>손절 기준 도달 후 추가 매수</span><span class="pen">-25</span></li>
+            <li><span><span class="id">PA-04</span>계획 외 급등 종목 매수</span><span class="pen">-20</span></li>
+          </ul>
+        </div>
+        <div class="area">
+          <div class="area-head"><b>행동 일관성</b><span class="code">BC</span></div>
+          <ul class="rules">
+            <li><span><span class="id">BC-01</span>평소보다 과도한 거래</span><span class="pen">-20</span></li>
+            <li><span><span class="id">BC-02</span>연속 손실 후 재매수</span><span class="pen">-25</span></li>
+            <li><span><span class="id">BC-03</span>짧은 시간 내 반복 매매</span><span class="pen">-15</span></li>
+          </ul>
+        </div>
+        <div class="area">
+          <div class="area-head"><b>시장 상황</b><span class="code">MC</span></div>
+          <ul class="rules">
+            <li><span><span class="id">MC-01</span>과매수 구간 진입 (RSI 75 이상)</span><span class="pen">-25</span></li>
+            <li><span><span class="id">MC-02</span>거래량 부족</span><span class="pen">-10</span></li>
+            <li><span><span class="id">MC-03</span>이동평균선 대비 과도한 상승</span><span class="pen">-20</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="score-note">숫자는 위반 한 번의 감점이에요. 판정에 필요한 자료가 부족하면 감점하지 않고 "보류"로 남겨요.</p>
+    </div>
+  </section>
+
+  <section id="ai">
+    <div class="wrap ai">
+      <div>
+        <h2>근거 없는 말은 하지 않는 AI 피드백</h2>
+        <p class="sub">AI는 점수를 매기지 않아요. 점수는 규칙이 정하고, AI는 그 기록을 사람이 이해하기 쉽게 설명만 해요.</p>
+        <ul class="points">
+          <li><b>판정 번호를 반드시 붙여요</b><span>설명마다 근거가 된 판정 기록 번호 [#9]를 달고, 없는 번호를 쓰면 다시 작성하게 해요.</span></li>
+          <li><b>종목을 추천하지 않아요</b><span>제안 행동에 종목 이름이 들어가면 다시 작성하게 해요.</span></li>
+          <li><b>어제 제안을 지켰는지 확인해요</b><span>실행 여부는 AI가 아니라 다음 날 거래 기록으로 판단해요.</span></li>
+          <li><b>AI가 실패해도 멈추지 않아요</b><span>세 번 실패하면 규칙에서 만든 기본 문장으로 대신해요.</span></li>
+        </ul>
+      </div>
+      <div class="sample" aria-label="AI 피드백 예시">
+        <span class="tag">오늘의 요약</span>
+        <p>계획 없이 한 종목에 자산 대부분을 넣은 매수가 있었어요.</p>
+        <hr>
+        <span class="tag">원인</span>
+        <p>매수할 때 이유·목표가·손절가가 비어 있었어요 <span class="ev">[#3]</span></p>
+        <hr>
+        <span class="tag">내일 해볼 행동 하나</span>
+        <p>매수 전에 계획 세 칸을 먼저 채워 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="notice">
+      <div class="ico" aria-hidden="true">!</div>
+      <p><b>가상 시세를 사용해요.</b> 화면의 종목 이름과 가격은 연습용으로 만든 가상 데이터예요. 실제 종목·가격과 관계없고, 투자 권유가 아니에요.
+        공공데이터 일봉을 넣을 수 있도록 설계돼 있지만, 이용 조건(변경금지)에 맞추기 위해 시연에서는 가상 시세를 써요.</p>
+    </div>
+  </div>
+
+  <div class="wrap final">
+    <h2>직접 해 보세요</h2>
+    <p class="sub">"장 마감까지" 버튼으로 하루를 건너뛸 수 있어서, 10일 연습도 금방 끝나요.</p>
+    <div class="cta"><a class="btn btn-dark open-app" href="#">앱 열고 체험하기 →</a></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>R.A.P.I · 수업·공모전 시연용 프로젝트</span>
+    <span><a href="https://github.com/gdboy60-lab/R.A.P.I">GitHub 저장소</a> · <a href="prototype.html">초기 화면 설계 시안</a></span>
+  </div>
+</footer>
+
+<script>
+  // ▼ 시연할 때 여기만 바꾸면 돼요: Codespaces PORTS 탭의 8000번 공개 주소 (끝에 / 없이)
+  const APP_URL = "";
+
+  (function () {
+    // 주소 뒤에 ?app=https://... 를 붙여서 열면 그 주소를 대신 씀 (파일을 고치지 않고 시험할 때)
+    let url = APP_URL;
+    try {
+      const q = new URLSearchParams(location.search).get("app");
+      if (q && /^https:\/\//.test(q)) url = q;
+    } catch (e) {}
+
+    const links = document.querySelectorAll(".open-app");
+    const note = document.getElementById("server-note");
+    if (url) {
+      links.forEach((a) => { a.href = url; a.target = "_blank"; a.rel = "noopener"; });
+      note.textContent += " 앱이 열리지 않으면 시연 서버가 꺼져 있는 거예요.";
+    } else {
+      links.forEach((a) => {
+        a.setAttribute("aria-disabled", "true");
+        a.addEventListener("click", (e) => e.preventDefault());
+        a.textContent = "시연 서버 준비 중";
+      });
+      note.textContent = "지금은 시연 서버가 연결되지 않았어요. 아래에서 화면과 동작 방식을 먼저 볼 수 있어요.";
+    }
+  })();
+</script>
+</body>
+</html>
